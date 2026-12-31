@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup Label="Assembly Metadata">
+    <Company>arkasisprojects</Company>
+    <Copyright>Copyright arkasisprojects. All Rights Reserved.</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Language">
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <Features>strict</Features>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Code Analysis">
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AnalysisModeStyle>Recommended</AnalysisModeStyle>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <!-- CS1591: GenerateDocumentationFile enables IDE0005 in command-line builds; XML documentation comments are not required. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Build">
+    <IsPackable>false</IsPackable>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Testing">
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <PropertyGroup Label="CI Build" Condition="'$(CI)' == 'true' Or '$(TF_BUILD)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Label="Debug Symbols"
+    Condition="'$(Configuration)' != 'Release' Or '$(InternalBuild)' == 'true'"
+  >
+    <DebugType>embedded</DebugType>
+    <EmbedAllSources>true</EmbedAllSources>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Platform Detection" Condition="'$(TargetFramework)' != ''">
+    <_PlatformDetected>true</_PlatformDetected>
+    <_Platform>$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_Platform>
+    <IsCore Condition="'$(_Platform)' == ''">true</IsCore>
+    <IsWindows Condition="'$(_Platform)' == 'windows'">true</IsWindows>
+    <IsMacOS Condition="'$(_Platform)' == 'macos'">true</IsMacOS>
+    <IsMacCatalyst Condition="'$(_Platform)' == 'maccatalyst'">true</IsMacCatalyst>
+    <IsAndroid Condition="'$(_Platform)' == 'android'">true</IsAndroid>
+    <IsIOS Condition="'$(_Platform)' == 'ios'">true</IsIOS>
+    <IsTizen Condition="'$(_Platform)' == 'tizen'">true</IsTizen>
+    <IsBrowser Condition="'$(_Platform)' == 'browser'">true</IsBrowser>
+    <IsApple
+      Condition="'$(IsIOS)' == 'true' Or '$(IsMacOS)' == 'true' Or '$(IsMacCatalyst)' == 'true'"
+      >true</IsApple>
+    <IsDesktop
+      Condition="'$(IsWindows)' == 'true' Or '$(IsMacOS)' == 'true' Or '$(IsMacCatalyst)' == 'true'"
+      >true</IsDesktop>
+    <IsMobile Condition="'$(IsAndroid)' == 'true' Or '$(IsIOS)' == 'true'">true</IsMobile>
+  </PropertyGroup>
+</Project>

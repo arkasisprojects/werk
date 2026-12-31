@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup
+    Label="Binding Project Analysis Opt-Out"
+    Condition="'$(IsBindingProject)' == 'true'"
+  >
+    <EnableWerkAnalyzers Condition="'$(EnableWerkAnalyzers)' == ''">false</EnableWerkAnalyzers>
+    <RunAnalyzers>false</RunAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer Defaults">
+    <EnableWerkAnalyzers Condition="'$(EnableWerkAnalyzers)' == ''">true</EnableWerkAnalyzers>
+    <IsNet8OrGreater Condition="'$(TargetFramework)' != ''"
+      >$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))</IsNet8OrGreater>
+  </PropertyGroup>
+
+  <ItemGroup Label="Analyzer Trigger Properties" Condition="'$(EnableWerkAnalyzers)' == 'true'">
+    <CompilerVisibleProperty Include="IsNet8OrGreater" />
+    <CompilerVisibleProperty Include="IsAotCompatible" />
+    <CompilerVisibleProperty Include="PublishAot" />
+    <CompilerVisibleProperty Include="UseMaui" />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Werk Analyzer Reference"
+    Condition="'$(EnableWerkAnalyzers)' == 'true' And '$(MSBuildProjectName)' != 'Werk.Analyzers' And Exists('$(MSBuildThisFileDirectory)Werk.Analyzers.csproj')"
+  >
+    <ProjectReference
+      Include="$(MSBuildThisFileDirectory)Werk.Analyzers.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+      SkipGetTargetFrameworkProperties="true"
+      UndefineProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;Platform;PublishAot;PublishTrimmed;IsAotCompatible;IsTrimmable;EnableAotAnalyzer;EnableTrimAnalyzer;EnableSingleFileAnalyzer"
+    />
+  </ItemGroup>
+</Project>

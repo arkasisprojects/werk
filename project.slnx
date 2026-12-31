@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Werk.Analyzers/Werk.Analyzers.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>

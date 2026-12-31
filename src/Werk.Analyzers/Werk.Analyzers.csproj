@@ -1,0 +1,29 @@
+<Project
+  Sdk="Microsoft.NET.Sdk"
+  TreatAsLocalProperty="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;PublishAot;PublishTrimmed;IsAotCompatible;IsTrimmable;EnableAotAnalyzer;EnableTrimAnalyzer;EnableSingleFileAnalyzer"
+>
+  <PropertyGroup Label="Global Property Isolation">
+    <TargetFrameworks />
+    <RuntimeIdentifier />
+    <SelfContained />
+    <PublishAot />
+    <PublishTrimmed />
+    <IsAotCompatible />
+    <IsTrimmable />
+    <EnableAotAnalyzer />
+    <EnableTrimAnalyzer />
+    <EnableSingleFileAnalyzer />
+  </PropertyGroup>
+
+  <PropertyGroup Label="Project Settings">
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <!-- RS2008: release tracking does not apply to this in-repository analyzer. -->
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Label="Packages">
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped
+# CA1848, CA1873: inline ILogger calls are the logging policy; WERK0007 forbids [LoggerMessage].
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+# IDE0055: csharpier owns C# formatting.
+dotnet_diagnostic.IDE0055.severity = none
+
+[tests/**.cs]
+# CA1707: test method names use underscores to separate scenario and expectation.
+dotnet_diagnostic.CA1707.severity = none

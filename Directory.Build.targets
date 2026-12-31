@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup Label="Internal Build" Condition="'$(InternalBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);INTERNAL</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Label="Platform Detection"
+    Condition="'$(TargetFramework)' != '' And '$(_PlatformDetected)' != 'true'"
+  >
+    <_PlatformDetected>true</_PlatformDetected>
+    <_Platform>$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_Platform>
+    <IsCore Condition="'$(_Platform)' == ''">true</IsCore>
+    <IsWindows Condition="'$(_Platform)' == 'windows'">true</IsWindows>
+    <IsMacOS Condition="'$(_Platform)' == 'macos'">true</IsMacOS>
+    <IsMacCatalyst Condition="'$(_Platform)' == 'maccatalyst'">true</IsMacCatalyst>
+    <IsAndroid Condition="'$(_Platform)' == 'android'">true</IsAndroid>
+    <IsIOS Condition="'$(_Platform)' == 'ios'">true</IsIOS>
+    <IsTizen Condition="'$(_Platform)' == 'tizen'">true</IsTizen>
+    <IsBrowser Condition="'$(_Platform)' == 'browser'">true</IsBrowser>
+    <IsApple
+      Condition="'$(IsIOS)' == 'true' Or '$(IsMacOS)' == 'true' Or '$(IsMacCatalyst)' == 'true'"
+      >true</IsApple>
+    <IsDesktop
+      Condition="'$(IsWindows)' == 'true' Or '$(IsMacOS)' == 'true' Or '$(IsMacCatalyst)' == 'true'"
+      >true</IsDesktop>
+    <IsMobile Condition="'$(IsAndroid)' == 'true' Or '$(IsIOS)' == 'true'">true</IsMobile>
+  </PropertyGroup>
+
+  <ItemGroup
+    Label="Core File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsCore)' != 'true'"
+  >
+    <Compile Remove="**/*.core.cs" />
+    <None
+      Include="**/*.core.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Windows File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsWindows)' != 'true'"
+  >
+    <Compile Remove="**/*.windows.cs" />
+    <None
+      Include="**/*.windows.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="MacOS File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsMacOS)' != 'true'"
+  >
+    <Compile Remove="**/*.macos.cs" />
+    <None
+      Include="**/*.macos.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="MacCatalyst File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsMacCatalyst)' != 'true'"
+  >
+    <Compile Remove="**/*.maccatalyst.cs" />
+    <None
+      Include="**/*.maccatalyst.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="iOS File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsIOS)' != 'true'"
+  >
+    <Compile Remove="**/*.ios.cs" />
+    <None
+      Include="**/*.ios.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Android File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsAndroid)' != 'true'"
+  >
+    <Compile Remove="**/*.android.cs" />
+    <None
+      Include="**/*.android.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Tizen File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsTizen)' != 'true'"
+  >
+    <Compile Remove="**/*.tizen.cs" />
+    <None
+      Include="**/*.tizen.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Browser File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsBrowser)' != 'true'"
+  >
+    <Compile Remove="**/*.browser.cs" />
+    <None
+      Include="**/*.browser.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Apple File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsApple)' != 'true'"
+  >
+    <Compile Remove="**/*.apple.cs" />
+    <None
+      Include="**/*.apple.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Desktop File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsDesktop)' != 'true'"
+  >
+    <Compile Remove="**/*.desktop.cs" />
+    <None
+      Include="**/*.desktop.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <ItemGroup
+    Label="Mobile File Filter"
+    Condition="'$(TargetFramework)' != '' And '$(IsMobile)' != 'true'"
+  >
+    <Compile Remove="**/*.mobile.cs" />
+    <None
+      Include="**/*.mobile.cs"
+      Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"
+    />
+  </ItemGroup>
+
+  <Import
+    Label="Werk Analyzers"
+    Project="$(MSBuildThisFileDirectory)src/Werk.Analyzers/Werk.Analyzers.targets"
+    Condition="Exists('$(MSBuildThisFileDirectory)src/Werk.Analyzers/Werk.Analyzers.targets')"
+  />
+
+  <Target
+    Label="Build Validation"
+    Name="ValidateBuildConfiguration"
+    BeforeTargets="PrepareForBuild"
+  >
+    <Error
+      Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'Release'"
+      Text="Invalid configuration '$(Configuration)'. Expected: Debug, Release."
+    />
+    <Error
+      Condition="'$(InternalBuild)' != '' And '$(InternalBuild)' != 'true' And '$(InternalBuild)' != 'false'"
+      Text="Invalid InternalBuild value '$(InternalBuild)'. Expected: true, false."
+    />
+  </Target>
+</Project>
