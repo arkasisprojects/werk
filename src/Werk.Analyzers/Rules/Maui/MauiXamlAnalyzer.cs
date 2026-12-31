@@ -21,17 +21,17 @@ public sealed partial class MauiXamlAnalyzer : WerkAnalyzer
         description: "Forbids .NET MAUI XAML UI files in favor of pure C# UI definitions."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
+    private protected override GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
         GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
-        return context.UseMaui && context.HasType(XamlFilePathAttributeMetadataName);
+        return context.HasType(XamlFilePathAttributeMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         if (
             context.Compilation.GetTypeByMetadataName(XamlFilePathAttributeMetadataName) is

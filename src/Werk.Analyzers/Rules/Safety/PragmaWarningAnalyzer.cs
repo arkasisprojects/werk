@@ -18,9 +18,9 @@ public sealed partial class PragmaWarningAnalyzer : WerkAnalyzer
         description: "Forbids '#pragma warning' directives in favor of [SuppressMessage] with a non-empty Justification."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzePragmaWarning,

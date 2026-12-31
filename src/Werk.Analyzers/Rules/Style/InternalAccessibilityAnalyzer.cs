@@ -18,12 +18,17 @@ public sealed partial class InternalAccessibilityAnalyzer : WerkAnalyzer
         category: DiagnosticCategories.Maintainability,
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        description: "Forbids explicit and implicit 'internal' accessibility on types, members, and accessors."
+        description: "Forbids explicit and implicit 'internal' accessibility on types, members, and accessors in executable projects."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override bool IsEnabled(TriggerContext context)
+    {
+        return context.IsExecutable;
+    }
+
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzeTypeOrDelegateDeclaration,

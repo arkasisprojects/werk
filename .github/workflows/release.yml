@@ -1,0 +1,213 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SemVer version without leading 'v' (e.g., 1.0.0 or 1.0.0-beta.1)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark GitHub Release as a pre-release (auto-enabled if version contains '-')"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Build and pack only without publishing packages or creating a GitHub Release"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  release:
+    name: Pack & publish release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    steps:
+      - name: Validate release preconditions
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          GITHUB_REF_NAME_VAL: ${{ github.ref }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF_NAME_VAL -ne 'refs/heads/main') {
+            Write-Error "Releases may only run from refs/heads/main (got '$env:GITHUB_REF_NAME_VAL')."
+            exit 1
+          }
+          $semverRegex = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$'
+          if ($env:INPUT_VERSION -notmatch $semverRegex) {
+            Write-Error "Invalid SemVer version '$env:INPUT_VERSION'. Expected format like 1.0.0 or 1.0.0-beta.1."
+            exit 1
+          }
+          Write-Host "Validated release version: $env:INPUT_VERSION (dry_run=$env:INPUT_DRY_RUN)"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check tag does not already exist
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:INPUT_VERSION"
+          $existing = git tag --list $tag
+          if ($existing) {
+            Write-Error "Tag '$tag' already exists. Bump the version instead of reusing an existing tag."
+            exit 1
+          }
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore MAUI workloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mauiProjects = @(Get-ChildItem -Path src -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { Select-String -Path $_.FullName -Pattern '<UseMaui>true</UseMaui>' -SimpleMatch -Quiet } |
+            Sort-Object FullName)
+          if ($mauiProjects.Count -gt 0) {
+            $paths = @($mauiProjects | ForEach-Object { $_.FullName })
+            dotnet workload restore @paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Run core tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testProjects = @(Get-ChildItem -Path tests -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { -not (Select-String -Path $_.FullName -Pattern '<UseMaui>true</UseMaui>' -SimpleMatch -Quiet) } |
+            Sort-Object FullName)
+          if ($testProjects.Count -eq 0) {
+            Write-Host "No core test projects found under tests/."
+            exit 0
+          }
+          foreach ($proj in $testProjects) {
+            Write-Host "::group::Test $($proj.Name)"
+            dotnet build $proj.FullName -c Release
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet test --project $proj.FullName -c Release --no-build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "::endgroup::"
+          }
+
+      - name: Pack all packable libraries
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path artifacts/packages | Out-Null
+          $packable = @(Get-ChildItem -Path src -Recurse -Filter '*.csproj' |
+            Where-Object { Select-String -Path $_.FullName -Pattern '<IsPackable>true</IsPackable>' -SimpleMatch -Quiet } |
+            Sort-Object FullName)
+          if ($packable.Count -eq 0) {
+            Write-Error "No packable projects found under src/."
+            exit 1
+          }
+          foreach ($proj in $packable) {
+            Write-Host "::group::Pack $($proj.Name) ($env:INPUT_VERSION)"
+            dotnet pack $proj.FullName -c Release "-p:Version=$env:INPUT_VERSION" -o artifacts/packages
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "::endgroup::"
+          }
+          Get-ChildItem artifacts/packages | Select-Object Name, Length
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-v${{ inputs.version }}
+          path: artifacts/packages/*
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Login to NuGet.org (OIDC)
+        id: nuget_login
+        if: ${{ !inputs.dry_run }}
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: arkasisprojects
+
+      - name: Publish packages to GitHub Packages
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = "https://nuget.pkg.github.com/$env:REPO_OWNER/index.json"
+          $ghConfig = Join-Path $env:RUNNER_TEMP 'nuget-github.config'
+          try {
+            Set-Content -Path $ghConfig -Value '<?xml version="1.0" encoding="utf-8"?><configuration><packageSources><clear /></packageSources></configuration>' -Encoding utf8
+            dotnet nuget add source $source --name github --username $env:REPO_OWNER --password $env:GITHUB_TOKEN --store-password-in-clear-text --configfile $ghConfig
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $nupkgs = @(Get-ChildItem -Path artifacts/packages -Filter '*.nupkg' | Sort-Object Name)
+            foreach ($pkg in $nupkgs) {
+              Write-Host "::group::Push $($pkg.Name)"
+              dotnet nuget push $pkg.FullName --source github --api-key $env:GITHUB_TOKEN --configfile $ghConfig --no-symbols --skip-duplicate
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              Write-Host "::endgroup::"
+            }
+          }
+          finally {
+            Remove-Item -Path $ghConfig -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Publish packages to NuGet.org
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nupkgs = @(Get-ChildItem -Path artifacts/packages -Filter '*.nupkg' | Sort-Object Name)
+          foreach ($pkg in $nupkgs) {
+            Write-Host "::group::Push $($pkg.Name) to NuGet.org"
+            dotnet nuget push $pkg.FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "::endgroup::"
+          }
+
+      - name: Publish immutable GitHub Release
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:INPUT_VERSION"
+          $isPrerelease = ($env:INPUT_PRERELEASE -eq 'true') -or ($env:INPUT_VERSION -match '-')
+          $assets = @(Get-ChildItem -Path artifacts/packages -File | Sort-Object Name | ForEach-Object { $_.FullName })
+          $createArgs = @('release', 'create', $tag) + $assets + @('--target', $env:TARGET_SHA, '--title', $tag, '--generate-notes')
+          if ($isPrerelease) {
+            $createArgs += '--prerelease'
+          }
+          gh @createArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

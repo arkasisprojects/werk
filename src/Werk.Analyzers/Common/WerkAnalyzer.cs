@@ -6,11 +6,13 @@ namespace Werk.Analyzers.Common;
 
 public abstract partial class WerkAnalyzer : DiagnosticAnalyzer
 {
+    private protected WerkAnalyzer() { }
+
     public sealed override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
-    protected abstract DiagnosticDescriptor Rule { get; }
+    private protected abstract DiagnosticDescriptor Rule { get; }
 
-    protected virtual GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
+    private protected virtual GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
         GeneratedCodeAnalysisFlags.None;
 
     public sealed override void Initialize(AnalysisContext context)
@@ -30,10 +32,10 @@ public abstract partial class WerkAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    protected virtual bool IsEnabled(TriggerContext context)
+    private protected virtual bool IsEnabled(TriggerContext context)
     {
         return true;
     }
 
-    protected abstract void Register(CompilationStartAnalysisContext context);
+    private protected abstract void Register(CompilationStartAnalysisContext context);
 }

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup Label="Assembly Metadata">
-    <Company>arkasisprojects</Company>
+    <Version>0.0.0-dev</Version>
+    <Authors>arkasisprojects</Authors>
     <Copyright>Copyright arkasisprojects. All Rights Reserved.</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/arkasisprojects/werk</PackageProjectUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
 
   <PropertyGroup Label="Language">
@@ -16,9 +20,6 @@
     <AnalysisModeStyle>Recommended</AnalysisModeStyle>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PublishDocumentationFiles>false</PublishDocumentationFiles>
-    <!-- CS1591: GenerateDocumentationFile enables IDE0005 in command-line builds; XML documentation comments are not required. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
   </PropertyGroup>

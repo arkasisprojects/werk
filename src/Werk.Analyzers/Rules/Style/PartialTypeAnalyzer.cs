@@ -19,9 +19,9 @@ public sealed partial class PartialTypeAnalyzer : WerkAnalyzer
         description: "Requires all classes, structs, records, unions, and interfaces to be declared partial."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzeTypeDeclaration,

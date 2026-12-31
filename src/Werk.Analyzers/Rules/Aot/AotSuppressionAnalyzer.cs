@@ -14,7 +14,7 @@ public sealed partial class AotSuppressionAnalyzer : WerkAnalyzer
 
     private static readonly DiagnosticDescriptor _rule = new(
         id: DiagnosticIds.AotSuppression,
-        title: "[UnconditionalSuppressMessage] is forbidden in AOT-compatible projects",
+        title: "[UnconditionalSuppressMessage] is forbidden",
         messageFormat: "Attribute '[UnconditionalSuppressMessage]' is forbidden; it silences trim and Native AOT analysis at publish, fix the underlying trim or AOT warning instead",
         category: DiagnosticCategories.Maintainability,
         defaultSeverity: DiagnosticSeverity.Warning,
@@ -22,14 +22,14 @@ public sealed partial class AotSuppressionAnalyzer : WerkAnalyzer
         description: "Forbids [UnconditionalSuppressMessage], the only attribute that silences trim and Native AOT warnings in the compiled output."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
-        return context.IsAotCompatible;
+        return context.HasType(UnconditionalSuppressMessageMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         if (
             context.Compilation.GetTypeByMetadataName(UnconditionalSuppressMessageMetadataName) is

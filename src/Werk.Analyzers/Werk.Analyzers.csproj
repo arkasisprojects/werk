@@ -18,12 +18,35 @@
   <PropertyGroup Label="Project Settings">
     <TargetFramework>netstandard2.0</TargetFramework>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-    <!-- RS2008: release tracking does not apply to this in-repository analyzer. -->
-    <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
+
+  <PropertyGroup Label="Packaging">
+    <IsPackable>true</IsPackable>
+    <Description>Roslyn analyzers enforcing Werk C#, .NET, AOT, and MAUI style and safety conventions.</Description>
+    <PackageTags>werk;dotnet;roslyn;analyzers;aot;maui;code-analysis</PackageTags>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AddAnalyzerToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package Assets">
+    <None Remove="Werk.Analyzers.targets" />
+    <None
+      Include="Werk.Analyzers.targets"
+      Pack="true"
+      PackagePath="buildTransitive\Werk.Analyzers.targets"
+    />
+  </ItemGroup>
 
   <ItemGroup Label="Packages">
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
+
+  <Target Name="_AddAnalyzerToPackage">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
 </Project>

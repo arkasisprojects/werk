@@ -12,6 +12,22 @@
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
   </ItemGroup>
 
+  <ItemGroup Label="Reactive">
+    <PackageVersion Include="System.Reactive" Version="7.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Maui">
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageVersion Include="Microsoft.Maui.Essentials" Version="11.0.20" />
+    <PackageVersion Include="CommunityToolkit.Maui" Version="18.0.0" />
+    <PackageVersion Include="CommunityToolkit.Maui.Markup" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Syncfusion.Maui.Toolkit" Version="1.0.13" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Analyzers">
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />

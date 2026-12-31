@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ItemGroup>
+    <MauiFont
+      Include="$(MSBuildThisFileDirectory)Fonts\*.ttf"
+      Link="Resources\Fonts\%(Filename)%(Extension)"
+    />
+  </ItemGroup>
+</Project>

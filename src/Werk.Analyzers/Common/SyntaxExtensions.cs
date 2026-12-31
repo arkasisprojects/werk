@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Werk.Analyzers.Common;
 
-public static partial class SyntaxExtensions
+internal static partial class SyntaxExtensions
 {
     extension(BaseTypeDeclarationSyntax @this)
     {

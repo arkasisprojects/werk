@@ -1,0 +1,238 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build-core:
+    name: Build & pack core (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build and pack core libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/packages
+          while IFS= read -r proj; do
+            if grep -q '<UseMaui>true</UseMaui>' "$proj"; then
+              continue
+            fi
+            echo "::group::Build $proj"
+            dotnet build "$proj" -c Release
+            echo "::endgroup::"
+            if grep -q '<IsPackable>true</IsPackable>' "$proj"; then
+              echo "::group::Pack $proj"
+              dotnet pack "$proj" -c Release --no-build -o artifacts/packages
+              echo "::endgroup::"
+            fi
+          done < <(find src -name '*.csproj' -type f | sort)
+
+      - name: Test core projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r proj; do
+            if grep -q '<UseMaui>true</UseMaui>' "$proj"; then
+              continue
+            fi
+            found=1
+            echo "::group::Test $proj"
+            dotnet build "$proj" -c Release
+            dotnet test --project "$proj" -c Release --no-build
+            echo "::endgroup::"
+          done < <(find tests -name '*.csproj' -type f 2>/dev/null | sort)
+          if [ "$found" -eq 0 ]; then
+            echo "No core test projects found under tests/."
+          fi
+
+  build-maui-windows:
+    name: Build MAUI (Windows & Android)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore MAUI workloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mauiProjects = @(Get-ChildItem -Path src, samples -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { Select-String -Path $_.FullName -Pattern '<UseMaui>true</UseMaui>' -SimpleMatch -Quiet } |
+            Sort-Object FullName)
+          if ($mauiProjects.Count -gt 0) {
+            $paths = @($mauiProjects | ForEach-Object { $_.FullName })
+            dotnet workload restore @paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Build MAUI projects (Core, Android, Windows)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mauiProjects = @(Get-ChildItem -Path src, samples -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { Select-String -Path $_.FullName -Pattern '<UseMaui>true</UseMaui>' -SimpleMatch -Quiet } |
+            Sort-Object FullName)
+          foreach ($proj in $mauiProjects) {
+            $raw = dotnet msbuild $proj.FullName -getProperty:TargetFrameworks -getProperty:TargetFramework
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $meta = ($raw -join "`n") | ConvertFrom-Json
+            $tfmValue = if ($meta.Properties.TargetFrameworks) { $meta.Properties.TargetFrameworks } else { $meta.Properties.TargetFramework }
+            $tfms = ($tfmValue -split ';') |
+              Where-Object { $_ -and $_ -notmatch '-ios|-maccatalyst' }
+            foreach ($tfm in $tfms) {
+              Write-Host "::group::Build $($proj.Name) ($tfm)"
+              dotnet build $proj.FullName -c Release -f $tfm
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              Write-Host "::endgroup::"
+            }
+          }
+
+  build-maui-apple:
+    name: Build MAUI (iOS & MacCatalyst)
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Select latest Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode_app="$(python3 - <<'PY'
+          import pathlib, plistlib
+
+          apps = []
+          for p in sorted(pathlib.Path('/Applications').glob('Xcode*.app')):
+              if p.is_symlink():
+                  continue
+              plist = p / 'Contents' / 'Info.plist'
+              if not plist.is_file():
+                  continue
+              with plist.open('rb') as f:
+                  ver = plistlib.load(f).get('CFBundleShortVersionString', '')
+              parts = tuple(int(x) for x in ver.split('.') if x.isdigit())
+              if parts:
+                  is_beta = 'beta' in p.name.lower()
+                  apps.append((is_beta, parts, str(p)))
+
+          candidates = [a for a in apps if not a[0]] or apps
+          if not candidates:
+              raise SystemExit('No Xcode installation found in /Applications')
+          best = max(candidates, key=lambda a: a[1])
+          print(best[2])
+          PY
+          )"
+          echo "Selecting Xcode: $xcode_app"
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+
+      - name: Restore MAUI workloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          maui_projects=()
+          while IFS= read -r proj; do
+            if grep -q '<UseMaui>true</UseMaui>' "$proj"; then
+              maui_projects+=("$proj")
+            fi
+          done < <(find src samples -name '*.csproj' -type f 2>/dev/null | sort)
+          if [ -n "${maui_projects[0]+x}" ]; then
+            dotnet workload restore "${maui_projects[@]}"
+          fi
+
+      - name: Build MAUI projects (iOS, MacCatalyst)
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r proj; do
+            if ! grep -q '<UseMaui>true</UseMaui>' "$proj"; then
+              continue
+            fi
+            meta="$(dotnet msbuild "$proj" -getProperty:TargetFrameworks -getProperty:TargetFramework -getProperty:OutputType)"
+            tfms="$(printf '%s' "$meta" | jq -r '.Properties.TargetFrameworks // ""')"
+            if [ -z "$tfms" ]; then
+              tfms="$(printf '%s' "$meta" | jq -r '.Properties.TargetFramework // ""')"
+            fi
+            output_type="$(printf '%s' "$meta" | jq -r '.Properties.OutputType')"
+            IFS=';' read -ra tfm_list <<< "$tfms"
+            for tfm in "${tfm_list[@]}"; do
+              case "$tfm" in
+                *-ios*)
+                  echo "::group::Build $proj ($tfm)"
+                  if [ "$output_type" = "Exe" ]; then
+                    dotnet build "$proj" -c Release -f "$tfm" -p:RuntimeIdentifier=iossimulator-arm64 -p:EnableCodeSigning=false
+                  else
+                    dotnet build "$proj" -c Release -f "$tfm" -p:EnableCodeSigning=false
+                  fi
+                  echo "::endgroup::"
+                  ;;
+                *-maccatalyst*)
+                  echo "::group::Build $proj ($tfm)"
+                  dotnet build "$proj" -c Release -f "$tfm" -p:EnableCodeSigning=false
+                  echo "::endgroup::"
+                  ;;
+              esac
+            done
+          done < <(find src samples -name '*.csproj' -type f 2>/dev/null | sort)
+
+  ci-gate:
+    name: ci-gate
+    runs-on: ubuntu-latest
+    needs:
+      - build-core
+      - build-maui-windows
+      - build-maui-apple
+    if: always()
+    steps:
+      - name: Verify all CI jobs succeeded
+        shell: bash
+        env:
+          BUILD_CORE: ${{ needs.build-core.result }}
+          BUILD_MAUI_WINDOWS: ${{ needs.build-maui-windows.result }}
+          BUILD_MAUI_APPLE: ${{ needs.build-maui-apple.result }}
+        run: |
+          set -euo pipefail
+          echo "build-core: $BUILD_CORE"
+          echo "build-maui-windows: $BUILD_MAUI_WINDOWS"
+          echo "build-maui-apple: $BUILD_MAUI_APPLE"
+          if [ "$BUILD_CORE" != "success" ] || [ "$BUILD_MAUI_WINDOWS" != "success" ] || [ "$BUILD_MAUI_APPLE" != "success" ]; then
+            echo "::error::One or more required CI jobs did not succeed."
+            exit 1
+          fi
