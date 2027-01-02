@@ -22,6 +22,38 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
+  verify:
+    name: Verify formatting & codegen (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.config/dotnet-tools.json', 'Directory.Packages.props', 'global.json', 'nuget.config', '**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore .NET tools
+        shell: bash
+        run: dotnet tool restore
+
+      - name: Check formatting (CSharpier)
+        shell: bash
+        run: dotnet tool run csharpier check .
+
+      - name: Check generated Material glyphs
+        shell: bash
+        run: dotnet run scripts/GenerateMaterialGlyphs.cs -- --check
+
   build-core:
     name: Build & pack core (Linux)
     runs-on: ubuntu-latest
@@ -244,6 +276,7 @@ jobs:
     name: ci-gate
     runs-on: ubuntu-latest
     needs:
+      - verify
       - build-core
       - build-maui-windows
       - build-maui-apple
@@ -252,15 +285,17 @@ jobs:
       - name: Verify all CI jobs succeeded
         shell: bash
         env:
+          VERIFY: ${{ needs.verify.result }}
           BUILD_CORE: ${{ needs.build-core.result }}
           BUILD_MAUI_WINDOWS: ${{ needs.build-maui-windows.result }}
           BUILD_MAUI_APPLE: ${{ needs.build-maui-apple.result }}
         run: |
           set -euo pipefail
+          echo "verify: $VERIFY"
           echo "build-core: $BUILD_CORE"
           echo "build-maui-windows: $BUILD_MAUI_WINDOWS"
           echo "build-maui-apple: $BUILD_MAUI_APPLE"
-          if [ "$BUILD_CORE" != "success" ] || [ "$BUILD_MAUI_WINDOWS" != "success" ] || [ "$BUILD_MAUI_APPLE" != "success" ]; then
+          if [ "$VERIFY" != "success" ] || [ "$BUILD_CORE" != "success" ] || [ "$BUILD_MAUI_WINDOWS" != "success" ] || [ "$BUILD_MAUI_APPLE" != "success" ]; then
             echo "::error::One or more required CI jobs did not succeed."
             exit 1
           fi

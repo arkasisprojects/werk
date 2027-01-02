@@ -61,7 +61,11 @@ file static partial class Program
 
     private static string FindRepoRoot([CallerFilePath] string callerPath = "")
     {
-        DirectoryInfo? dir = new FileInfo(callerPath).Directory;
+        DirectoryInfo? dir =
+            !string.IsNullOrWhiteSpace(callerPath) && File.Exists(callerPath)
+                ? new FileInfo(callerPath).Directory
+                : new DirectoryInfo(Environment.CurrentDirectory);
+
         while (dir is not null)
         {
             if (File.Exists(Path.Combine(dir.FullName, "global.json")))

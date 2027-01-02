@@ -2,6 +2,11 @@
   "version": 1,
   "isRoot": true,
   "tools": {
+    "csharpier": {
+      "version": "1.4.3",
+      "commands": ["csharpier"],
+      "rollForward": true
+    },
     "cyclonedx": {
       "version": "6.3.2",
       "commands": ["dotnet-CycloneDX"],
