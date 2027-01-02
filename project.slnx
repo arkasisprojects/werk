@@ -3,6 +3,7 @@
     <Project Path="src/Werk.Primitives/Werk.Primitives.csproj" />
     <Project Path="src/Werk.Primitives.Reactive/Werk.Primitives.Reactive.csproj" />
     <Project Path="src/Werk.Configuration/Werk.Configuration.csproj" />
+    <Project Path="src/Werk.Configuration.Reactive/Werk.Configuration.Reactive.csproj" />
     <Project Path="src/Werk.Networking/Werk.Networking.csproj" />
     <Project Path="src/Werk.UI.Maui/Werk.UI.Maui.csproj" />
     <Project Path="src/Werk.Analyzers/Werk.Analyzers.csproj" />
