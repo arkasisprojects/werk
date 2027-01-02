@@ -20,6 +20,8 @@
 
   <PropertyGroup Label="iOS Settings" Condition="'$(IsIOS)' == 'true'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- Work around Pair to Mac concurrent upload cache race in Xamarin.Messaging.Ssh. -->
+    <GenerateCache>false</GenerateCache>
   </PropertyGroup>
 
   <PropertyGroup Label="MacCatalyst Settings" Condition="'$(IsMacCatalyst)' == 'true'">
