@@ -42,9 +42,9 @@ public sealed partial class NestedTypeFileAnalyzer : WerkAnalyzer
         description: "Requires every nested type (class, struct, record, record struct, union, interface, enum) to be extracted into its own dedicated '<Outer>.<Nested>.cs' file."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzeNestedType,

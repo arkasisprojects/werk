@@ -22,9 +22,9 @@ public sealed partial class MemberOrderingAnalyzer : WerkAnalyzer
         description: "Orders type members top-to-bottom: fields (const, static readonly, readonly, mutable), constructors, finalizers, delegates/events, properties/indexers, and operators/methods."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzeTypeDeclaration,

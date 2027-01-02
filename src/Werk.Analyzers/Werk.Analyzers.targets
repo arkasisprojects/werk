@@ -11,15 +11,12 @@
 
   <PropertyGroup Label="Analyzer Defaults">
     <EnableWerkAnalyzers Condition="'$(EnableWerkAnalyzers)' == ''">true</EnableWerkAnalyzers>
-    <IsNet8OrGreater Condition="'$(TargetFramework)' != ''"
-      >$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))</IsNet8OrGreater>
   </PropertyGroup>
 
   <ItemGroup Label="Analyzer Trigger Properties" Condition="'$(EnableWerkAnalyzers)' == 'true'">
-    <CompilerVisibleProperty Include="IsNet8OrGreater" />
-    <CompilerVisibleProperty Include="IsAotCompatible" />
-    <CompilerVisibleProperty Include="PublishAot" />
-    <CompilerVisibleProperty Include="UseMaui" />
+    <CompilerVisibleProperty Include="OutputType" />
+    <CompilerVisibleProperty Include="AndroidApplication" />
+    <CompilerVisibleProperty Include="IsAppExtension" />
   </ItemGroup>
 
   <ItemGroup
@@ -34,4 +31,15 @@
       UndefineProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;Platform;PublishAot;PublishTrimmed;IsAotCompatible;IsTrimmable;EnableAotAnalyzer;EnableTrimAnalyzer;EnableSingleFileAnalyzer"
     />
   </ItemGroup>
+
+  <Target
+    Label="Werk Analyzer NuGet Opt-Out"
+    Name="_WerkRemoveNuGetAnalyzers"
+    BeforeTargets="CoreCompile"
+    Condition="'$(EnableWerkAnalyzers)' != 'true'"
+  >
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer->WithMetadataValue('NuGetPackageId', 'Werk.Analyzers'))" />
+    </ItemGroup>
+  </Target>
 </Project>

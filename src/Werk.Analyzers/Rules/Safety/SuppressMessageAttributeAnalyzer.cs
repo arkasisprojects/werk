@@ -34,9 +34,9 @@ public sealed partial class SuppressMessageAttributeAnalyzer : WerkAnalyzer
         description: "Requires [SuppressMessage] attributes to specify a bare analyzer diagnostic ID (without ': Title') and a non-empty Justification, and forbids compiler (CS) and trim or Native AOT (IL2, IL3) IDs that [SuppressMessage] cannot suppress."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         if (
             context.Compilation.GetTypeByMetadataName(SuppressMessageMetadataName) is

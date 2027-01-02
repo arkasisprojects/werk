@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Project Settings">
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>true</IsPackable>
+    <Description>Lightweight, AOT-compatible core primitives and foundational utilities for .NET applications.</Description>
+    <PackageTags>werk;dotnet;aot;primitives;functional;serialization;cryptography;utilities</PackageTags>
+  </PropertyGroup>
+</Project>

@@ -22,14 +22,14 @@ public sealed partial class ExtensionBlockAnalyzer : WerkAnalyzer
         description: "Requires all extension methods to be declared inside C# 14 extension(TargetType @this) blocks rather than legacy 'this' parameter methods."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
         return context.HasCSharp14OrGreater && context.HasType(ExtensionAttributeMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(AnalyzeMethodDeclaration, SyntaxKind.MethodDeclaration);
     }

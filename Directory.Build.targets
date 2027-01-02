@@ -148,6 +148,33 @@
     />
   </ItemGroup>
 
+  <PropertyGroup
+    Label="Documentation"
+    Condition="'$(IsPackable)' != 'true' Or '$(IncludeBuildOutput)' == 'false'"
+  >
+    <!-- CS1591: XML documentation comments are required only for packable libraries that ship build output. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet Packaging Defaults" Condition="'$(IsPackable)' == 'true'">
+    <PackageReadmeFile Condition="'$(PackageReadmeFile)' == '' And Exists('README.md')"
+      >README.md</PackageReadmeFile>
+    <IncludeSymbols
+      Condition="'$(IncludeSymbols)' == '' And '$(IncludeBuildOutput)' != 'false' And '$(DebugType)' != 'embedded'"
+      >true</IncludeSymbols>
+    <SymbolPackageFormat
+      Condition="'$(IncludeSymbols)' == 'true' And '$(SymbolPackageFormat)' == ''"
+      >snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup
+    Label="NuGet Package Readme"
+    Condition="'$(IsPackable)' == 'true' And '$(PackageReadmeFile)' == 'README.md' And Exists('README.md')"
+  >
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
   <Import
     Label="Werk Analyzers"
     Project="$(MSBuildThisFileDirectory)src/Werk.Analyzers/Werk.Analyzers.targets"

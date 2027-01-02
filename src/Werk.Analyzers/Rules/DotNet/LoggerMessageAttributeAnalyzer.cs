@@ -22,14 +22,14 @@ public sealed partial class LoggerMessageAttributeAnalyzer : WerkAnalyzer
         description: "Forbids [LoggerMessage] in favor of inline structured ILogger calls."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
         return context.HasType(LoggerMessageMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         if (
             context.Compilation.GetTypeByMetadataName(LoggerMessageMetadataName) is

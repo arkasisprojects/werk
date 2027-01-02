@@ -38,14 +38,14 @@ public sealed partial class AotBindingAnalyzer : WerkAnalyzer
         description: "Forbids reflection-based Binding constructors, string-path bindings, and expression-tree CommunityToolkit.Maui.Markup Bind overloads in favor of source-generated Binding.Create."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
-        return context.UseMaui && context.HasType(BindingMetadataName);
+        return context.HasType(BindingMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         Compilation compilation = context.Compilation;
         INamedTypeSymbol? bindingType = compilation.GetTypeByMetadataName(BindingMetadataName);

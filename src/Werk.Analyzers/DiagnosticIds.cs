@@ -1,6 +1,6 @@
 namespace Werk.Analyzers;
 
-public static partial class DiagnosticIds
+internal static partial class DiagnosticIds
 {
     public const string MemberOrdering = "WERK0001";
     public const string NestedTypeFile = "WERK0002";

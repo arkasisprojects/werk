@@ -19,12 +19,12 @@ public sealed partial class SealedTypeAnalyzer : WerkAnalyzer
         customTags: [WellKnownDiagnosticTags.CompilationEnd]
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
+    private protected override GeneratedCodeAnalysisFlags GeneratedCodeFlags =>
         GeneratedCodeAnalysisFlags.Analyze;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         ConcurrentDictionary<INamedTypeSymbol, byte> inheritedTypes = new(
             SymbolEqualityComparer.Default

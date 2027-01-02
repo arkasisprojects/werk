@@ -18,9 +18,9 @@ public sealed partial class NullForgivingOperatorAnalyzer : WerkAnalyzer
         description: "Forbids the postfix null-forgiving operator (!) in favor of pattern matching or explicit null checks."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         context.RegisterSyntaxNodeAction(
             AnalyzeSuppressNullableWarning,

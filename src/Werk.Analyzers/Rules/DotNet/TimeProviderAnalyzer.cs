@@ -26,14 +26,14 @@ public sealed partial class TimeProviderAnalyzer : WerkAnalyzer
         description: "Forbids DateTime.Now, DateTime.UtcNow, DateTime.Today, DateTimeOffset.Now, and DateTimeOffset.UtcNow in favor of System.TimeProvider."
     );
 
-    protected override DiagnosticDescriptor Rule => _rule;
+    private protected override DiagnosticDescriptor Rule => _rule;
 
-    protected override bool IsEnabled(TriggerContext context)
+    private protected override bool IsEnabled(TriggerContext context)
     {
-        return context.IsNet8OrGreater && context.HasType(TimeProviderMetadataName);
+        return context.HasType(TimeProviderMetadataName);
     }
 
-    protected override void Register(CompilationStartAnalysisContext context)
+    private protected override void Register(CompilationStartAnalysisContext context)
     {
         INamedTypeSymbol dateTimeType = context.Compilation.GetSpecialType(
             SpecialType.System_DateTime

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Project Settings">
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>true</IsPackable>
+    <Description>Lightweight, AOT-compatible HTTP helpers for .NET applications.</Description>
+    <PackageTags>werk;dotnet;aot;http;httpclient;networking;json</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup Label="Project References">
+    <ProjectReference Include="..\Werk.Primitives\Werk.Primitives.csproj" />
+  </ItemGroup>
+</Project>
