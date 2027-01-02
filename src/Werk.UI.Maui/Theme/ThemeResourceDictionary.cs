@@ -18,12 +18,24 @@ public sealed partial class ThemeResourceDictionary : ResourceDictionary
 
     private ResourceDictionary? _light;
     private ResourceDictionary? _dark;
+    private AppTheme _theme;
+    private WkColorPalette _palette;
 
     /// <summary>
     /// Initializes a new instance of <see cref="ThemeResourceDictionary"/> using <see cref="AppTheme.Light"/> and <see cref="WkColorPalette.Default"/> and immediately applies the light scheme.
     /// </summary>
     public ThemeResourceDictionary()
+        : this(AppTheme.Light, WkColorPalette.Default) { }
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="ThemeResourceDictionary"/> with the specified <paramref name="theme"/> and <paramref name="palette"/>, building the active dictionary once.
+    /// </summary>
+    /// <param name="theme">The initial requested <see cref="AppTheme"/>.</param>
+    /// <param name="palette">The initial <see cref="WkColorPalette"/>, or <see langword="null"/> to use <see cref="WkColorPalette.Default"/>.</param>
+    public ThemeResourceDictionary(AppTheme theme, WkColorPalette? palette = null)
     {
+        _theme = theme;
+        _palette = palette ?? WkColorPalette.Default;
         ApplyActiveScheme();
     }
 
@@ -43,16 +55,16 @@ public sealed partial class ThemeResourceDictionary : ResourceDictionary
     /// </remarks>
     public AppTheme Theme
     {
-        get;
+        get => _theme;
         set
         {
-            if (field != value)
+            if (_theme != value)
             {
-                field = value;
+                _theme = value;
                 ApplyActiveScheme();
             }
         }
-    } = AppTheme.Light;
+    }
 
     /// <summary>
     /// Gets or sets the <see cref="WkColorPalette"/> providing light and dark color schemes. Defaults to <see cref="WkColorPalette.Default"/>.
@@ -62,18 +74,18 @@ public sealed partial class ThemeResourceDictionary : ResourceDictionary
     /// </remarks>
     public WkColorPalette Palette
     {
-        get;
+        get => _palette;
         set
         {
-            if (!Equals(field, value))
+            if (!Equals(_palette, value))
             {
-                field = value;
+                _palette = value;
                 _light = null;
                 _dark = null;
                 ApplyActiveScheme();
             }
         }
-    } = WkColorPalette.Default;
+    }
 
     private static ResourceDictionary BuildDictionary(WkColorScheme scheme)
     {

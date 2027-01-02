@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Project Settings">
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Werk.Configuration</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>true</IsPackable>
+    <Description>AOT-compatible System.Reactive extensions for Werk.Configuration.</Description>
+    <PackageTags>werk;dotnet;aot;configuration;options;reactive;rx;observables</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup Label="Project References">
+    <ProjectReference Include="..\Werk.Configuration\Werk.Configuration.csproj" />
+    <ProjectReference Include="..\Werk.Primitives\Werk.Primitives.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Packages">
+    <PackageReference Include="System.Reactive" />
+  </ItemGroup>
+</Project>

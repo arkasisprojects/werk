@@ -8,7 +8,7 @@ namespace Werk.Primitives.Collections;
 /// </summary>
 public static partial class SafeArrayExtensions
 {
-    extension<T>(IEnumerable<T> source)
+    extension<T>(IEnumerable<T> @this)
     {
         /// <summary>
         /// Converts the sequence to a <see cref="SafeArray{T}"/>, returning the existing instance unchanged if it is already a <see cref="SafeArray{T}"/>.
@@ -16,7 +16,7 @@ public static partial class SafeArrayExtensions
         /// <returns>A <see cref="SafeArray{T}"/> containing the elements of the sequence.</returns>
         public SafeArray<T> ToSafeArray()
         {
-            return source is SafeArray<T> safeArray ? safeArray : source.ToImmutableArray();
+            return @this is SafeArray<T> safeArray ? safeArray : @this.ToImmutableArray();
         }
     }
 }
